@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Arctic Travel</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-form h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .admin-container {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #f8f9fa;
+            color: #333;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 0 2px;
+        }
+
+        .btn-edit { background: #28a745; color: white; }
+        .btn-delete { background: #dc3545; color: white; }
+        .btn-view { background: #17a2b8; color: white; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .upload-section {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            transition: border-color 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+        }
+
+        .image-preview {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .loading {
+            background: #e9ecef;
+            color: #495057;
+            padding: 20px;
+            border-radius: 4px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-form">
+            <h1><i class="fas fa-lock"></i> Admin Login</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            <div id="loginStatus" style="margin-top: 15px; text-align: center; font-size: 14px;"></div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-container" id="adminContainer">
+        <div class="admin-header">
+            <h1><i class="fas fa-cog"></i> Admin Dashboard</h1>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showTab('articles')">
+                <i class="fas fa-newspaper"></i> Articles
+            </button>
+            <button class="tab-btn" onclick="showTab('uploads')">
+                <i class="fas fa-upload"></i> File Uploads
+            </button>
+        </div>
+
+        <!-- Articles Tab -->
+        <div class="tab-content active" id="articlesTab">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Article Management</h2>
+                <button class="btn" onclick="showArticleModal()">
+                    <i class="fas fa-plus"></i> Create Article
+                </button>
+            </div>
+            <div id="articlesContent">
+                <div class="loading">Loading articles...</div>
+            </div>
+        </div>
+
+        <!-- Uploads Tab -->
+        <div class="tab-content" id="uploadsTab">
+            <h2>File Management</h2>
+            <div class="upload-section">
+                <input type="file" id="fileUpload" accept="image/*" style="display: none;">
+                <button class="btn" onclick="document.getElementById('fileUpload').click()">
+                    <i class="fas fa-cloud-upload-alt"></i> Upload Image
+                </button>
+            </div>
+            <div id="uploadsContent">
+                <div class="loading">Loading uploads...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Article Modal -->
+    <div class="modal" id="articleModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Create Article</h2>
+            <form id="articleForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>English Title</label>
+                        <input type="text" id="titleEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="category">
+                            <option value="general">General</option>
+                            <option value="photography">Photography</option>
+                            <option value="travel">Travel</option>
+                            <option value="wildlife">Wildlife</option>
+                            <option value="tips">Tips</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="draft">Draft</option>
+                            <option value="published">Published</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Featured</label>
+                        <select id="featured">
+                            <option value="false">No</option>
+                            <option value="true">Yes</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>English Content</label>
+                    <textarea id="contentEn" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="text" id="image" placeholder="/uploads/your-image.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma-separated)</label>
+                    <input type="text" id="tags" placeholder="northern-lights, photography, tips">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn">Save Article</button>
+                    <button type="button" class="btn" style="background: #6c757d;" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('adminToken');
+        let currentArticle = null;
+
+        // Check authentication on load
+        if (token) {
+            showAdmin();
+        } else {
+            showLogin();
+        }
+
+        // Login functionality - wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const username = document.getElementById('username').value;
+                    const password = document.getElementById('password').value;
+                    const statusDiv = document.getElementById('loginStatus');
+
+                    statusDiv.innerHTML = '<div class="loading" style="padding: 10px; margin: 0;">Logging in...</div>';
+
+                    try {
+                        console.log('Sending login request...');
+                        const response = await fetch('/api/admin/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, password })
+                        });
+
+                        console.log('Response status:', response.status);
+                        const data = await response.json();
+                        console.log('Response data:', data);
+                        
+                        if (data.success) {
+                            console.log('Login successful, storing token...');
+                            statusDiv.innerHTML = '<div class="success" style="padding: 10px; margin: 0;">Login successful! Loading dashboard...</div>';
+                            token = data.token;
+                            localStorage.setItem('adminToken', token);
+                            console.log('Token stored, showing admin...');
+                            setTimeout(() => showAdmin(), 1000);
+                        } else {
+                            console.log('Login failed:', data);
+                            statusDiv.innerHTML = '<div class="error" style="padding: 10px; margin: 0;">Invalid credentials</div>';
+                        }
+                    } catch (error) {
+                        statusDiv.innerHTML = '<div class="error" style="padding: 10px; margin: 0;">Connection error. Check server.</div>';
+                    }
+                });
+            }
+        });
+
+        function showLogin() {
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('adminContainer').style.display = 'none';
+        }
+
+        function showAdmin() {
+            console.log('Showing admin dashboard...');
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('adminContainer').style.display = 'block';
+            
+            // Show loading states
+            document.getElementById('articlesContent').innerHTML = '<div class="loading">Loading articles...</div>';
+            document.getElementById('uploadsContent').innerHTML = '<div class="loading">Loading uploads...</div>';
+            
+            // Load data
+            loadArticles();
+            loadUploads();
+        }
+
+        function logout() {
+            token = null;
+            localStorage.removeItem('adminToken');
+            showLogin();
+        }
+
+
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+            
+            if (tab === 'articles') loadArticles();
+            if (tab === 'uploads') loadUploads();
+        }
+
+        async function loadArticles() {
+            try {
+                console.log('Loading articles with token:', token ? 'present' : 'missing');
+                const response = await fetch('/api/admin/articles', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.error('Unauthorized - token might be invalid');
+                        logout();
+                        return;
+                    }
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const articles = await response.json();
+                console.log('Loaded', articles.length, 'articles');
+                
+                const content = document.getElementById('articlesContent');
+                if (articles.length === 0) {
+                    content.innerHTML = '<div class="success">No articles found. Create your first article!</div>';
+                    return;
+                }
+                
+                content.innerHTML = `
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Featured</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${articles.map(article => `
+                                    <tr data-article-id="${article.id}">
+                                        <td>${article.id}</td>
+                                        <td>${article.title?.en || 'No title'}</td>
+                                        <td>${article.category}</td>
+                                        <td>
+                                            <span style="padding: 4px 8px; border-radius: 4px; background: ${article.status === 'published' ? '#28a745' : '#ffc107'}; color: white; font-size: 12px;">
+                                                ${article.status}
+                                            </span>
+                                        </td>
+                                        <td>${article.featured ? 'Yes' : 'No'}</td>
+                                        <td>
+                                            <button class="btn-small btn-edit" data-action="edit-article" data-id="${article.id}">Edit</button>
+                                            <button class="btn-small btn-delete" data-action="delete-article" data-id="${article.id}">Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading articles:', error);
+                document.getElementById('articlesContent').innerHTML = `<div class="error">Failed to load articles: ${error.message}</div>`;
+            }
+        }
+
+        async function loadUploads() {
+            try {
+                console.log('Loading uploads...');
+                const response = await fetch('/api/admin/uploads', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        console.error('Unauthorized for uploads');
+                        logout();
+                        return;
+                    }
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const uploads = await response.json();
+                console.log('Loaded', uploads.length, 'uploads');
+                
+                const content = document.getElementById('uploadsContent');
+                if (uploads.length === 0) {
+                    content.innerHTML = '<div class="success">No uploads found. Upload your first image!</div>';
+                    return;
+                }
+                
+                content.innerHTML = `
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Preview</th>
+                                    <th>Filename</th>
+                                    <th>Size</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${uploads.map(file => `
+                                    <tr data-upload-filename="${file.filename}">
+                                        <td>
+                                            <img src="${file.url}" alt="${file.filename}" class="image-preview">
+                                        </td>
+                                        <td>${file.filename}</td>
+                                        <td>${Math.round(file.size / 1024)}KB</td>
+                                        <td>
+                                            <button class="btn-small btn-delete" data-action="delete-upload" data-filename="${file.filename}">Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading uploads:', error);
+                document.getElementById('uploadsContent').innerHTML = `<div class="error">Failed to load uploads: ${error.message}</div>`;
+            }
+        }
+
+        function showArticleModal(article = null) {
+            currentArticle = article;
+            document.getElementById('modalTitle').textContent = article ? 'Edit Article' : 'Create Article';
+            
+            if (article) {
+                document.getElementById('titleEn').value = article.title?.en || '';
+                document.getElementById('contentEn').value = article.content?.en || '';
+                document.getElementById('category').value = article.category || 'general';
+                document.getElementById('status').value = article.status || 'draft';
+                document.getElementById('featured').value = article.featured || false;
+                document.getElementById('image').value = article.image || '';
+                document.getElementById('tags').value = (article.tags || []).join(', ');
+            } else {
+                document.getElementById('articleForm').reset();
+            }
+            
+            document.getElementById('articleModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('articleModal').style.display = 'none';
+            currentArticle = null;
+        }
+
+        document.getElementById('articleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            console.log('Article form submitted, currentArticle:', currentArticle);
+            
+            const formData = {
+                title: { en: document.getElementById('titleEn').value },
+                content: { en: document.getElementById('contentEn').value },
+                category: document.getElementById('category').value,
+                status: document.getElementById('status').value,
+                featured: document.getElementById('featured').value === 'true',
+                image: document.getElementById('image').value,
+                tags: document.getElementById('tags').value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                author: 'Admin',
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            console.log('Article form data:', formData);
+            console.log('Token:', token);
+
+            try {
+                const method = currentArticle ? 'PUT' : 'POST';
+                const url = currentArticle ? `/api/admin/articles/${currentArticle.id}` : '/api/admin/articles';
+                
+                console.log('Making request to:', url, 'Method:', method);
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Response status:', response.status);
+                const responseData = await response.json();
+                console.log('Response data:', responseData);
+
+                if (response.ok) {
+                    closeModal();
+                    loadArticles();
+                    alert('Article saved successfully');
+                } else {
+                    alert('Failed to save article: ' + (responseData.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error saving article:', error);
+                alert('Error saving article: ' + error.message);
+            }
+        });
+
+        async function editArticle(id) {
+            console.log('Editing article with ID:', id);
+            try {
+                const response = await fetch(`/api/admin/articles/${id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                console.log('Edit response status:', response.status);
+                const article = await response.json();
+                console.log('Article loaded for editing:', article);
+                showArticleModal(article);
+            } catch (error) {
+                console.error('Error loading article for edit:', error);
+                alert('Failed to load article');
+            }
+        }
+
+        async function deleteArticle(id) {
+            console.log('Deleting article with ID:', id);
+            if (confirm('Are you sure you want to delete this article?')) {
+                try {
+                    const response = await fetch(`/api/admin/articles/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    console.log('Delete response status:', response.status);
+                    if (response.ok) {
+                        loadArticles();
+                        alert('Article deleted successfully');
+                    } else {
+                        const errorData = await response.json();
+                        alert('Failed to delete article: ' + (errorData.error || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error deleting article:', error);
+                    alert('Error deleting article: ' + error.message);
+                }
+            }
+        }
+
+        async function deleteUpload(filename) {
+            console.log('Deleting upload:', filename);
+            if (confirm('Are you sure you want to delete this file?')) {
+                try {
+                    const response = await fetch(`/api/admin/uploads/${filename}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    console.log('Delete upload response status:', response.status);
+                    if (response.ok) {
+                        loadUploads();
+                        alert('File deleted successfully');
+                    } else {
+                        const errorData = await response.json();
+                        alert('Failed to delete file: ' + (errorData.error || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error deleting file:', error);
+                    alert('Error deleting file: ' + error.message);
+                }
+            }
+        }
+
+        document.getElementById('fileUpload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            console.log('File selected for upload:', file);
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                console.log('Uploading file...');
+                const response = await fetch('/api/admin/upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                console.log('Upload response status:', response.status);
+                const result = await response.json();
+                console.log('Upload result:', result);
+
+                if (response.ok) {
+                    loadUploads();
+                    alert('File uploaded successfully');
+                } else {
+                    alert('Failed to upload file: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                alert('Error uploading file: ' + error.message);
+            }
+        });
+
+        // Event delegation for button clicks
+        document.addEventListener('click', function(event) {
+            const action = event.target.dataset.action;
+            if (!action) return;
+
+            switch(action) {
+                case 'edit-article':
+                    const editId = parseInt(event.target.dataset.id);
+                    editArticle(editId);
+                    break;
+                case 'delete-article':
+                    const deleteId = parseInt(event.target.dataset.id);
+                    deleteArticle(deleteId);
+                    break;
+                case 'delete-upload':
+                    const filename = event.target.dataset.filename;
+                    deleteUpload(filename);
+                    break;
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal();
+            }
+        }
+
+        // Make functions globally available (for any remaining direct calls)
+        window.showLogin = showLogin;
+        window.showAdmin = showAdmin;
+        window.logout = logout;
+        window.showTab = showTab;
+        window.loadArticles = loadArticles;
+        window.loadUploads = loadUploads;
+        window.showArticleModal = showArticleModal;
+        window.closeModal = closeModal;
+        window.editArticle = editArticle;
+        window.deleteArticle = deleteArticle;
+        window.deleteUpload = deleteUpload;
+
+        // Debug: Check if functions are available
+        console.log('Admin functions loaded and made global:', {
+            showLogin: typeof window.showLogin,
+            showAdmin: typeof window.showAdmin,
+            logout: typeof window.logout,
+            showTab: typeof window.showTab,
+            loadArticles: typeof window.loadArticles,
+            loadUploads: typeof window.loadUploads,
+            showArticleModal: typeof window.showArticleModal,
+            closeModal: typeof window.closeModal,
+            editArticle: typeof window.editArticle,
+            deleteArticle: typeof window.deleteArticle,
+            deleteUpload: typeof window.deleteUpload
+        });
+    </script>
+</body>
+</html>
